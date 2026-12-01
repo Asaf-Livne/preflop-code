@@ -1,0 +1,173 @@
+{
+  "name": "flux1-dev",
+  "family": "flux",
+  "models": {
+    "main": {
+      "repo": "black-forest-labs/FLUX.1-dev",
+      "dtype": "bfloat16",
+      "guidance": 3.5,
+      "shift": {"base_shift": 0.5, "max_shift": 1.15, "base_seq_len": 256, "max_seq_len": 4096}
+    }
+  },
+  "defaults": {
+    "steps": 30,
+    "height": 1024,
+    "width": 1024,
+    "text_tokens": 512,
+    "speedup": "5",
+    "method": "dct",
+    "eval": [512, 512]
+  },
+  "levels": [
+    {"name": "1024", "model": "main", "latent": [128, 128]},
+    {"name": "768", "model": "main", "latent": [96, 96]},
+    {"name": "512", "model": "main", "latent": [64, 64]},
+    {"name": "384", "model": "main", "latent": [48, 48]},
+    {"name": "256", "model": "main", "latent": [32, 32]}
+  ],
+  "cost": {
+    "gpu": "RTX 5090",
+    "step": {
+      "1024": 0.44657582859508693,
+      "768": 0.2570380463730544,
+      "512": 0.13460522214882076,
+      "384": 0.10086847119964659,
+      "256": 0.07165159960277379
+    },
+    "decode": {
+      "1024": 0.13462996389716864,
+      "768": 0.07159500382840633,
+      "512": 0.027179507073014975,
+      "384": 0.014404184650629759,
+      "256": 0.006866693031042814
+    },
+    "resize": {
+      "1024": 7.836101576685905e-05,
+      "768": 6.955559365451336e-05,
+      "512": 5.505559965968132e-05,
+      "384": 5.419878289103508e-05,
+      "256": 0.0
+    },
+    "contract": {
+      "1024-768": 0.0003199849743396044,
+      "1024-512": 0.0002596415579319,
+      "1024-384": 0.0002538312692195177,
+      "1024-256": 0.00024502212181687355,
+      "768-512": 0.00023254589177668095,
+      "768-384": 0.0002266131341457367,
+      "768-256": 0.00021878001280128956,
+      "512-384": 0.000195295549929142,
+      "512-256": 0.00018689199350774288,
+      "384-256": 0.0001871613785624504
+    },
+    "scale": 1.0248092252844132,
+    "full": 13.934866519877687
+  },
+  "schedules": {
+    "free": {
+      "3": {"steps": [5, 8, 0, 0, 0], "speedup": 3.11},
+      "4": {"steps": [4, 5, 0, 0, 0], "speedup": 4.32},
+      "5": {"steps": [3, 1, 8, 0, 0], "speedup": 5.04},
+      "6": {"steps": [3, 0, 6, 0, 0], "speedup": 6.26},
+      "8": {"steps": [1, 0, 9, 0, 0], "speedup": 8.1},
+      "10": {"steps": [1, 0, 6, 0, 0], "speedup": 10.64}
+    },
+    "trained": {
+      "3": {"steps": [5, 8, 0, 0, 0], "speedup": 3.11},
+      "4": {"steps": [4, 5, 0, 0, 0], "speedup": 4.32},
+      "5": {"steps": [3, 1, 8, 0, 0], "speedup": 5.04},
+      "6": {"steps": [3, 0, 6, 0, 0], "speedup": 6.26},
+      "8": {"steps": [1, 0, 9, 0, 0], "speedup": 8.1},
+      "10": {"steps": [1, 0, 6, 0, 0], "speedup": 10.64}
+    }
+  },
+  "search": {
+    "metric": "dreamsim",
+    "budgets": [3, 4, 5, 6, 8, 10],
+    "init": 30,
+    "trials": 500,
+    "random_prob": 0.2,
+    "trees": 100,
+    "seed": 20261015,
+    "items": {"search": [32, 1], "refine": [128, 1], "confirm": [128, 2]},
+    "seeds": "crc32",
+    "policy": "cycle",
+    "gpu_hours": 14.0,
+    "timing": {"warm": 2, "pool_reps": 8, "confirm_reps": 20},
+    "shortlist": {"pool_top": 5, "per_budget": 2, "max": 15},
+    "fixed_end": "256",
+    "calib": [
+      [14, 0, 0, 0, 2],
+      [8, 2, 2, 2, 8],
+      [6, 0, 4, 0, 10],
+      [4, 0, 0, 6, 0],
+      [3, 0, 0, 0, 20],
+      [2, 1, 4, 1, 16],
+      [0, 0, 0, 0, 28],
+      [0, 0, 10, 0, 0],
+      [5, 3, 2, 2, 0],
+      [1, 1, 1, 1, 1],
+      [9, 0, 0, 0, 6],
+      [2, 0, 0, 8, 0]
+    ],
+    "init_design": {
+      "locks": [[2, 1, 4, 1, 16], [5, 0, 4, 0, 15], [7, 1, 1, 0, 15]],
+      "passes": [
+        {
+          "skip_filled": true,
+          "rules": [
+            {"end": 1, "role": "central"},
+            {"end": 2, "role": "central"},
+            {"end": 3, "role": "central"},
+            {"end": 4, "role": "central"}
+          ]
+        },
+        {
+          "rules": [
+            {
+              "end": [4, 3, 2, 1, 4],
+              "first": "pos",
+              "stages": [1, 1],
+              "share": 0.65,
+              "tie": 1e-06,
+              "role": "direct, ~65% in level 0"
+            },
+            {"first": "zero", "stages": [2, 4], "role": "no level-0 steps, multistage"}
+          ]
+        }
+      ]
+    }
+  },
+  "train": {
+    "loss": "path",
+    "lora_rank": 16,
+    "lora_alpha": 16,
+    "lora_targets": [
+      "to_q",
+      "to_k",
+      "to_v",
+      "to_out.0",
+      "add_q_proj",
+      "add_k_proj",
+      "add_v_proj",
+      "to_add_out",
+      "ff.net.0.proj",
+      "ff.net.2",
+      "ff_context.net.0.proj",
+      "ff_context.net.2",
+      "proj_mlp",
+      "proj_out"
+    ],
+    "lora_steps": null,
+    "updates": 1000,
+    "micro": 4,
+    "lr_lora": 0.0001,
+    "lr_map": 5e-05,
+    "warmup": 25,
+    "lr_floor": 0.2,
+    "ema": 0.98,
+    "clip": 1.0,
+    "l1_weight": 0.1,
+    "items": 1024
+  }
+}

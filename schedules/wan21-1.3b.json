@@ -1,0 +1,90 @@
+{
+  "name": "wan21-1.3b",
+  "family": "wan",
+  "models": {
+    "main": {
+      "repo": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+      "dtype": "bfloat16",
+      "cfg": 6.0,
+      "shift": 8.0,
+      "negative_prompt": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
+    }
+  },
+  "defaults": {
+    "steps": 50,
+    "height": 480,
+    "width": 832,
+    "frames": 81,
+    "fps": 16,
+    "text_tokens": 512,
+    "speedup": "5",
+    "method": "dct",
+    "eval": [240, 416]
+  },
+  "levels": [
+    {"name": "480p", "model": "main", "latent": [60, 104]},
+    {"name": "384p", "model": "main", "latent": [48, 84]},
+    {"name": "320p", "model": "main", "latent": [40, 70]},
+    {"name": "240p", "model": "main", "latent": [30, 52]}
+  ],
+  "cost": {
+    "gpu": "RTX 5090",
+    "step": {"480p": 3.573, "384p": 1.877, "320p": 1.156, "240p": 0.537},
+    "decode": {"480p": 5.68, "384p": 3.67, "320p": 2.549, "240p": 1.42},
+    "scale": 1.0,
+    "full": 184.33
+  },
+  "schedules": {
+    "free": {
+      "3": {"steps": [13, 6, 0, 0]},
+      "4": {"steps": [9, 5, 0, 0]},
+      "5": {"steps": [6, 3, 6, 0], "speedup": 5.04},
+      "6": {"steps": [6, 1, 4, 0]},
+      "8": {"steps": [4, 2, 0, 6]},
+      "10": {"steps": [3, 1, 1, 6], "speedup": 10.02}
+    },
+    "trained": {"5": {"steps": [7, 0, 8, 0], "speedup": 5.01}, "10": {"steps": [3, 1, 1, 6], "speedup": 10.02}}
+  },
+  "search": {
+    "metric": "vj_patch",
+    "budgets": [3, 4, 5, 6, 8, 10],
+    "init": 32,
+    "trials": 1500,
+    "random_prob": 0.2,
+    "trees": 100,
+    "seed": 20261016,
+    "items": {"search": [16, 1], "refine": [0, 0], "confirm": [0, 0]},
+    "seeds": "index",
+    "policy": "weights",
+    "weights": {"3": 0.1176, "4": 0.1176, "5": 0.1176, "6": 0.1765, "8": 0.2353, "10": 0.2353},
+    "init_design": {
+      "locks": [[2, 0, 5, 43], [5, 1, 2, 42], [9, 4, 6, 31], [11, 0, 22, 17]],
+      "passes": [
+        {
+          "rules": [
+            {"end": 3, "role": "central"},
+            {"end": 2, "role": "central"},
+            {"end": 1, "role": "central"},
+            {"first": "zero", "role": "no level-0 steps"}
+          ]
+        }
+      ]
+    }
+  },
+  "train": {
+    "loss": "commutator",
+    "lora_rank": 32,
+    "lora_alpha": 32,
+    "lora_targets": ["to_q", "to_k", "to_v", "to_out.0", "ffn.net.0.proj", "ffn.net.2"],
+    "lora_steps": "half",
+    "batch": 16,
+    "lr_lora": 0.0001,
+    "warmup": 250,
+    "lr_floor": 0.1,
+    "clip": 1.0,
+    "t_min": 0.4,
+    "t_power": 3,
+    "items": 800,
+    "stages": [{"levels": ["240p"], "updates": 4358}, {"levels": ["384p", "320p", "240p"], "updates": 1842}]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "name": "flux1-dev-512",
+  "family": "flux",
+  "models": {
+    "main": {
+      "repo": "black-forest-labs/FLUX.1-dev",
+      "dtype": "bfloat16",
+      "guidance": 3.5,
+      "shift": {"base_shift": 0.5, "max_shift": 1.15, "base_seq_len": 256, "max_seq_len": 4096}
+    }
+  },
+  "defaults": {
+    "steps": 28,
+    "height": 512,
+    "width": 512,
+    "text_tokens": 512,
+    "speedup": "7",
+    "method": "dct",
+    "eval": [512, 512]
+  },
+  "levels": [
+    {"name": "512", "model": "main", "latent": [64, 64]},
+    {"name": "384", "model": "main", "latent": [48, 48], "text_tokens": 64},
+    {"name": "256", "model": "main", "latent": [32, 32], "text_tokens": 64},
+    {"name": "192", "model": "main", "latent": [24, 24], "text_tokens": 64},
+    {"name": "128", "model": "main", "latent": [16, 16], "text_tokens": 64}
+  ],
+  "cost": {
+    "gpu": "H100, per image of a batch of 8",
+    "step": {
+      "512": 0.06408869376173243,
+      "384": 0.027344108137185685,
+      "256": 0.014448347632423975,
+      "192": 0.010126635126653127,
+      "128": 0.007249664995470084
+    },
+    "decode": {
+      "512": 0.012771483998221811,
+      "384": 0.007274755807884503,
+      "256": 0.0032982091870508157,
+      "192": 0.0020200168073643,
+      "128": 0.0010071902433992364
+    },
+    "scale": 1.0,
+    "full": 1.8072549093267298
+  },
+  "schedules": {
+    "free": {"7": {"steps": [1, 7, 0, 0, 0], "speedup": 6.91}},
+    "trained": {"7": {"steps": [3, 3, 0, 0, 0], "speedup": 6.4}}
+  },
+  "search": {
+    "metric": "dreamsim",
+    "budgets": [7],
+    "init": 30,
+    "trials": 500,
+    "random_prob": 0.2,
+    "trees": 100,
+    "seed": 20261015,
+    "items": {"search": [32, 1], "refine": [128, 1], "confirm": [128, 2]},
+    "seeds": "crc32",
+    "policy": "cycle",
+    "timing": {"warm": 2, "pool_reps": 8, "confirm_reps": 20},
+    "shortlist": {"pool_top": 5, "per_budget": 2, "max": 15},
+    "init_design": {
+      "passes": [
+        {
+          "rules": [
+            {"end": 1, "role": "central"},
+            {"end": 2, "role": "central"},
+            {"end": 3, "role": "central"},
+            {"end": 4, "role": "central"}
+          ]
+        }
+      ]
+    },
+    "calib": [[1, 7, 0, 0, 0], [3, 3, 0, 0, 0], [1, 0, 6, 0, 0], [2, 0, 3, 0, 0], [0, 0, 0, 0, 20]],
+    "fixed_end": "256"
+  },
+  "train": {
+    "loss": "path",
+    "lora_rank": 16,
+    "lora_alpha": 16,
+    "lora_targets": [
+      "to_q",
+      "to_k",
+      "to_v",
+      "to_out.0",
+      "add_q_proj",
+      "add_k_proj",
+      "add_v_proj",
+      "to_add_out",
+      "ff.net.0.proj",
+      "ff.net.2",
+      "ff_context.net.0.proj",
+      "ff_context.net.2",
+      "proj_mlp",
+      "proj_out"
+    ],
+    "lora_steps": null,
+    "updates": 1000,
+    "micro": 4,
+    "lr_lora": 0.0001,
+    "lr_map": 5e-05,
+    "warmup": 25,
+    "lr_floor": 0.2,
+    "ema": 0.98,
+    "clip": 1.0,
+    "l1_weight": 0.1,
+    "items": 1024,
+    "schedules": [[1, 7, 0, 0, 0], [1, 6, 0, 0, 0], [2, 5, 0, 0, 0], [3, 3, 0, 0, 0]]
+  }
+}

@@ -1,0 +1,28 @@
+[project]
+name = "preflop"
+version = "0.1.0"
+description = "PreFLOP: fast and faithful previews of image and video generation"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.4",
+  "diffusers>=0.33",
+  "transformers>=4.56,<5",
+  "accelerate",
+  "peft>=0.15",
+  "sentencepiece",
+  "protobuf",
+  "ftfy",
+  "numpy",
+  "scipy",
+  "pillow",
+  "imageio[ffmpeg]",
+]
+
+[project.optional-dependencies]
+metrics = ["dreamsim", "lpips", "image-reward", "clip @ git+https://github.com/openai/CLIP.git", "torchvision"]  # clip: ImageReward
+search = ["preflop[metrics]", "scikit-learn"]
+train = ["lpips"]
+demo = ["gradio>=4.40"]
+
+[tool.setuptools]
+packages = ["preflop"]

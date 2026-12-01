@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+outputs/
+runs/
+cache/
+.spec.md
+.DS_Store

@@ -1,0 +1,76 @@
+{
+  "name": "wan21-14b",
+  "family": "wan",
+  "models": {
+    "14B": {
+      "repo": "Wan-AI/Wan2.1-T2V-14B-Diffusers",
+      "dtype": "bfloat16",
+      "storage_dtype": "float8_e4m3fn",
+      "cfg": 5.0,
+      "shift": 5.0,
+      "negative_prompt": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
+    },
+    "1.3B": {
+      "repo": "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+      "dtype": "bfloat16",
+      "cfg": 6.0,
+      "shift": 8.0,
+      "negative_prompt": "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走"
+    }
+  },
+  "defaults": {
+    "steps": 50,
+    "height": 720,
+    "width": 1248,
+    "frames": 81,
+    "fps": 16,
+    "text_tokens": 512,
+    "speedup": "8",
+    "method": "dct",
+    "eval": [480, 832]
+  },
+  "levels": [
+    {"name": "720p", "model": "14B", "latent": [90, 156]},
+    {"name": "480p-14B", "model": "14B", "latent": [60, 104]},
+    {"name": "480p", "model": "1.3B", "latent": [60, 104]},
+    {"name": "384p", "model": "1.3B", "latent": [48, 84]},
+    {"name": "320p", "model": "1.3B", "latent": [40, 70]},
+    {"name": "240p", "model": "1.3B", "latent": [30, 52]}
+  ],
+  "cost": {
+    "gpu": "RTX 5090",
+    "step": {"720p": 66.7, "480p-14B": 19.45, "480p": 3.59, "384p": 1.89, "320p": 1.16, "240p": 0.54},
+    "decode": {"720p": 12.82, "480p-14B": 5.69, "480p": 5.69, "384p": 3.67, "320p": 2.549, "240p": 1.42},
+    "scale": 1.0,
+    "full": 3348.0
+  },
+  "schedules": {
+    "free": {
+      "8": {"steps": [3, 10, 7, 0, 0, 0], "speedup": 8.12},
+      "15": {"steps": [1, 4, 19, 0, 0, 0], "speedup": 15.66}
+    }
+  },
+  "search": {
+    "metric": "vj_patch",
+    "budgets": [8, 15],
+    "init": 14,
+    "trials": 48,
+    "random_prob": 0.2,
+    "trees": 100,
+    "seed": 20261015,
+    "items": {"search": [24, 1], "refine": [24, 1], "confirm": [46, 1]},
+    "seeds": "index",
+    "policy": "each",
+    "space": "sample",
+    "caps": {"15": [3, 12], "8": [6, 50]},
+    "max_updates": 50,
+    "fixed_decode": ["720p"],
+    "cost_reps": 3,
+    "shortlist": {"top": 6},
+    "lock_pool": true,
+    "init_design": {
+      "15": {"two": [1, 2, 3], "three": [[1, 2], [2, 2], [1, 4]]},
+      "8": {"two": [4, 5, 6], "three": [[2, 2], [2, 4], [3, 4]]}
+    }
+  }
+}
